@@ -247,6 +247,7 @@ When you add, rename or reorder a step, update all of these together:
 - the milestones table and the CCDV-F skills map in `README.md`
 - the capstone requirements table in step 21
 - `docs/ccdv-f-skills-map.md` (its Steps column) and `docs/costs-and-cleanup.md` (its Steps column and the Neon branch count)
+- `docs/student-guide.md` (its 15-class map, the class tables and its diagrams, `assets/src/class-*.svg` re-rendered to light and dark PNGs) when steps, milestones or their times change
 - the practice questions of any step whose content changes, and the steps 22 to 24 READMEs if the exam guide, the sample exam or the FDE plan changes
 
 ## Students and submissions

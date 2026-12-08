@@ -266,7 +266,7 @@ Start with **Step 00: Are You Ready? Readiness Check**, a short self-check of th
 
 ### Milestones and pacing
 
-Steps 1 to 21 fall into six milestones, after the step 00 readiness check, and steps 22 to 24 add a seventh, exam preparation (about an hour if you pass every check; if you don't, its reading takes 1 to 10 hours per check, see its study-time table). Times are rough estimates for a learner working with Claude Code, including reading the linked lessons. Steps 10, 14 and 15 are lighter, because they teach extensions that clients are still adopting (Claude now supports Tasks and, in beta, Skills over MCP, while Events is still rolling out); build them anyway, with the plain-tool fallback each step describes.
+Steps 1 to 21 fall into six milestones, after the step 00 readiness check (about an hour if you pass every check; if you don't, its reading takes 1 to 10 hours per check, see its study-time table), and steps 22 to 24 add a seventh, exam preparation. Times are rough estimates for a learner working with Claude Code, including reading the linked lessons. Steps 10, 14 and 15 are lighter, because they teach extensions that clients are still adopting (Claude now supports Tasks and, in beta, Skills over MCP, while Events is still rolling out); build them anyway, with the plain-tool fallback each step describes.
 
 | Milestone | Steps | Estimated time | What you can do at the end |
 | --- | --- | --- | --- |
