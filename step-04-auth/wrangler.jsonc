@@ -1,0 +1,28 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "learn-mcp-step-04",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-12-16",
+	"account_id": "5c5a5cc9569e2123db46270f4a067d45",
+	"observability": {
+		"enabled": true
+	},
+	"vars": {
+		// Local default. Set this to the deployed Worker URL
+		// (https://learn-mcp-step-04.<subdomain>.workers.dev) before deploying.
+		"BETTER_AUTH_URL": "http://localhost:8787"
+	},
+	"kv_namespaces": [
+		{
+			"binding": "NOTES",
+			"id": "4490a61e5df444df8ba5302c92ba2cb0"
+		}
+	],
+	"d1_databases": [
+		{
+			"binding": "AUTH_DB",
+			"database_name": "learn-mcp-step-04-auth",
+			"database_id": "2c4106cc-0813-4fd1-9aae-8e6a0aca1c87"
+		}
+	]
+}
