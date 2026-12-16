@@ -1,0 +1,7 @@
+# Copy this file to .dev.vars for local development, never commit .dev.vars.
+# Generate a secret with: node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
+BETTER_AUTH_SECRET=replace-with-a-long-random-secret
+BETTER_AUTH_URL=http://localhost:8787
+# Neon connection string (the step-05 branch), from the Neon console.
+# Keep a separate database or branch for tests if you like.
+DATABASE_URL=postgresql://user:password@host/database?sslmode=require
