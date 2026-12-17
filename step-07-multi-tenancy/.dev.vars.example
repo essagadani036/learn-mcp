@@ -1,0 +1,14 @@
+# Copy this file to .dev.vars for local development, never commit .dev.vars.
+# Generate a secret with: node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
+BETTER_AUTH_SECRET=replace-with-a-long-random-secret
+BETTER_AUTH_URL=http://localhost:8787
+
+# Owner role: migrations and seed scripts only (never the Worker).
+DATABASE_URL=postgresql://owner:password@host/shared_database?sslmode=require
+ENTERPRISE_DATABASE_URL=postgresql://owner:password@host/enterprise_database?sslmode=require
+
+# Connector role: the password set on app_connector, and the connection
+# strings Hyperdrive uses locally (they must include the password).
+CONNECTOR_DB_PASSWORD=replace-with-the-connector-password
+CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=postgresql://app_connector:password@host/shared_database?sslmode=require
+CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE_ENTERPRISE=postgresql://app_connector:password@host/enterprise_database?sslmode=require
