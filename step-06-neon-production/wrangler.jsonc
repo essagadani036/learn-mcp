@@ -8,9 +8,7 @@
 		"enabled": true
 	},
 	"vars": {
-		// Local default. Set this to the deployed Worker URL
-		// (https://learn-mcp-step-06.<subdomain>.workers.dev) before deploying.
-		"BETTER_AUTH_URL": "http://localhost:8787"
+		"BETTER_AUTH_URL": "https://learn-mcp-step-06.essagadani.workers.dev"
 	},
 	"d1_databases": [
 		{
