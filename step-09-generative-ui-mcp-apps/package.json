@@ -1,0 +1,48 @@
+{
+  "name": "learn-mcp-step-09",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npm run build:widgets && wrangler dev",
+    "typecheck": "npm run build:widgets && wrangler types && tsc && tsc -p tsconfig.widgets.json",
+    "test": "npm run build:widgets && vitest run",
+    "build:widgets": "node scripts/build-widgets.ts",
+    "deploy": "npm run build:widgets && wrangler deploy",
+    "db:migrate": "node --env-file=.dev.vars scripts/migrate.ts",
+    "db:migrate:all": "node --env-file=.dev.vars scripts/migrate-all.ts",
+    "embed": "node --env-file=.dev.vars scripts/embed.ts",
+    "eval:retrieval": "node --env-file=.dev.vars scripts/eval-retrieval.ts",
+    "db:seed": "node --env-file=.dev.vars scripts/seed.ts",
+    "db:set-connector-password": "node --env-file=.dev.vars scripts/set-connector-password.ts"
+  },
+  "dependencies": {
+    "@better-auth/cimd": "1.7.30",
+    "@better-auth/mcp": "1.7.30",
+    "@modelcontextprotocol/ext-apps": "2.2.0",
+    "@modelcontextprotocol/server": "2.4.0",
+    "agents": "0.35.0",
+    "better-auth": "1.7.30",
+    "pg": "8.23.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.10.4",
+    "@types/node": "26.6.11",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "typescript": "7.0.2",
+    "vite": "8.4.1",
+    "vite-plugin-singlefile": "2.3.4",
+    "vitest": "5.1.2",
+    "wrangler": "4.171.1"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "workerd@1.20261203.1": true
+  }
+}
