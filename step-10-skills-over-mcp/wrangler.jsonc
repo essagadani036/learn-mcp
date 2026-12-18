@@ -1,0 +1,44 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "learn-mcp-step-10",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-12-17",
+	"account_id": "5c5a5cc9569e2123db46270f4a067d45",
+	"observability": {
+		"enabled": true
+	},
+	"vars": {
+		// The deployed Worker URL. Update this too if you deploy under another
+		// workers.dev subdomain or a custom domain.
+		"BETTER_AUTH_URL": "https://learn-mcp-step-10.essagadani.workers.dev",
+		// "workers-ai" calls @cf/baai/bge-m3 through the AI binding. Set to
+		// "test" to run locally with the deterministic test embedder.
+		"EMBEDDING_MODE": "workers-ai"
+	},
+	"ai": {
+		"binding": "AI"
+	},
+	"kv_namespaces": [
+		{
+			"binding": "CACHE",
+			"id": "e991deb75de04ccd96ca880f72c53d7d"
+		}
+	],
+	"d1_databases": [
+		{
+			"binding": "AUTH_DB",
+			"database_name": "learn-mcp-step-10-auth",
+			"database_id": "860c013e-77e1-48dc-9aad-66e978e620a7"
+		}
+	],
+	"hyperdrive": [
+		{
+			"binding": "HYPERDRIVE",
+			"id": "d2a4dbcd688a499aa77f71de62d023b3"
+		},
+		{
+			"binding": "HYPERDRIVE_ENTERPRISE",
+			"id": "c62291b95a6a4f1882596514f45234c4"
+		}
+	]
+}
