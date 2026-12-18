@@ -1,0 +1,99 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "learn-mcp-step-12",
+	"main": "src/index.ts",
+	// No published workerd build supports 2026-12-18 yet (latest is
+	// 1.20261217.1), so 2026-12-17 is the newest usable date. Move this to
+	// the day this step was created (2026-12-18) once workerd supports it.
+	"compatibility_date": "2026-12-17",
+	"account_id": "5c5a5cc9569e2123db46270f4a067d45",
+	"observability": {
+		"enabled": true
+	},
+	"vars": {
+		// The deployed Worker URL. Update this too if you deploy under another
+		// workers.dev subdomain or a custom domain.
+		"BETTER_AUTH_URL": "https://learn-mcp-step-12.essagadani.workers.dev",
+		// "workers-ai" calls @cf/baai/bge-m3 through the AI binding. Set to
+		// "test" to run locally with the deterministic test embedder.
+		"EMBEDDING_MODE": "workers-ai"
+	},
+	"ai": {
+		"binding": "AI"
+	},
+	"kv_namespaces": [
+		{
+			"binding": "CACHE",
+			"id": "32bcd224c4344514a1dbf5abbd3d9d5c"
+		}
+	],
+	"d1_databases": [
+		{
+			"binding": "AUTH_DB",
+			"database_name": "learn-mcp-step-12-auth",
+			"database_id": "55ff215e-46d8-4867-bf07-b1e33aa53668"
+		}
+	],
+	"queues": {
+		"producers": [
+			{
+				// bulk_import_orders sends one message per batch of up to 50 rows.
+				"binding": "ORDER_IMPORTS",
+				"queue": "learn-mcp-step-12-order-imports"
+			}
+		],
+		"consumers": [
+			{
+				"queue": "learn-mcp-step-12-order-imports",
+				// Each message carries up to 50 CSV rows, so 5 messages is at
+				// most 250 rows per invocation: short enough to finish well
+				// inside the consumer's time limit.
+				"max_batch_size": 5,
+				"max_batch_timeout": 5,
+				// After 3 retries the message goes to the dead-letter queue,
+				// where the DLQ consumer records its rows as failed.
+				"max_retries": 3,
+				"dead_letter_queue": "learn-mcp-step-12-order-imports-dlq",
+				// Keep concurrent consumers low so fewer batches compete for
+				// the same import row lock and order IDs.
+				"max_concurrency": 2
+			},
+			{
+				"queue": "learn-mcp-step-12-order-imports-dlq",
+				"max_batch_size": 5,
+				"max_batch_timeout": 5,
+				"max_retries": 3,
+				"max_concurrency": 1
+			}
+		]
+	},
+	"hyperdrive": [
+		{
+			"binding": "HYPERDRIVE",
+			// TODO: replace with the id from `npx wrangler hyperdrive create
+			// learn-mcp-step-12-db --connection-string="<learn_mcp_step_12 owner URL>"`.
+			// This account already holds the free plan's 10 Hyperdrive configs,
+			// so one must be freed first; see docs/costs-and-cleanup.md. Local
+			// development and tests use the connection strings in .dev.vars.
+			"id": "REPLACE_WITH_STEP_12_HYPERDRIVE_ID"
+		}
+		// HYPERDRIVE_ENTERPRISE (the dedicated tier) is omitted in this step:
+		// the account has reached its limit of 10 Hyperdrive configs and every
+		// earlier step still needs its own. Dedicated-tier companies get a
+		// clear "binding is not configured" error, and their test is skipped.
+	],
+	"durable_objects": {
+		"bindings": [
+			{
+				"name": "USER_STATE",
+				"class_name": "UserState"
+			}
+		]
+	},
+	"migrations": [
+		{
+			"tag": "v1",
+			"new_sqlite_classes": ["UserState"]
+		}
+	]
+}
