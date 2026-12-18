@@ -1,4 +1,4 @@
-Live URL: not deployed yet — deploy as `learn-mcp-step-12` and replace this line with `https://learn-mcp-step-12.essagadani.workers.dev/mcp` (see Setup below).
+Live URL: https://learn-mcp-step-12.essagadani.workers.dev/mcp
 
 # Step 12 notes: Background work with Queues
 
@@ -32,20 +32,22 @@ Once clients support MCP's File Uploads extension, `bulk_import_orders` would st
 
 | Resource | Name |
 | --- | --- |
-| Worker | `learn-mcp-step-12` (not deployed yet) |
+| Worker | `learn-mcp-step-12` (deployed) |
 | Shared Neon database | `learn_mcp_step_12` |
 | Dedicated-tier Neon database | `learn_mcp_step_12_enterprise` |
 | Auth D1 database | `learn-mcp-step-12-auth` (`55ff215e-46d8-4867-bf07-b1e33aa53668`) |
 | KV namespace | `learn-mcp-step-12-cache` (`32bcd224c4344514a1dbf5abbd3d9d5c`) |
 | Queue | `learn-mcp-step-12-order-imports` |
 | Dead-letter queue | `learn-mcp-step-12-order-imports-dlq` |
-| Hyperdrive (shared) | **Pending** — `wrangler.jsonc` has a placeholder id; the account is at the free plan's limit of 10 Hyperdrive configs |
+| Hyperdrive (shared) | `learn-mcp-step-12-db` (`cf4f444c686047739d749ee5fd2b5f85`) |
 
 `compatibility_date` is `2026-12-17` because no published `workerd` build supports `2026-12-18` yet (the latest on npm is `1.20261217.1`; newest `wrangler`/`miniflare` pin `1.20261216.1`), and the runtime refuses to start a Worker with a newer date. Update it to `2026-12-18` and rerun `npm test` once a `workerd` release includes that date.
 
-Migrations `001` to `015` are applied to both Neon databases with `npm run db:migrate:all`. Local development and tests connect through the connection strings in the git-ignored `.dev.vars`, which point at the step 12 databases. The D1 auth database still needs `npx wrangler d1 migrations apply learn-mcp-step-12-auth --remote` before deploying.
+Migrations `001` to `015` are applied to both Neon databases with `npm run db:migrate:all`. Local development and tests connect through the connection strings in the git-ignored `.dev.vars`, which point at the step 12 databases. The D1 auth migrations (`0001_auth.sql`, `0002_tenants.sql`) were applied to the remote `learn-mcp-step-12-auth` database before deploying.
 
-`HYPERDRIVE_ENTERPRISE` is omitted for the same 10-config reason as step 11: a dedicated-tier request (and the queue retry test that uses one) gets the clear "binding is not configured" error. To deploy, free one Hyperdrive config (see `docs/costs-and-cleanup.md`), create `learn-mcp-step-12-db` pointing at `learn_mcp_step_12`, replace `REPLACE_WITH_STEP_12_HYPERDRIVE_ID` in `wrangler.jsonc`, upload `BETTER_AUTH_SECRET`, then run `npm run deploy`.
+`HYPERDRIVE_ENTERPRISE` is omitted for the same 10-config reason as step 11: a dedicated-tier request (and the queue retry test that uses one) gets the clear "binding is not configured" error.
+
+The account was at the free plan's limit of 10 Hyperdrive configs, so step 06's config (`learn-mcp-step-06-db`) was deleted to make room for `learn-mcp-step-12-db`; the deployed step 06 Worker loses database access until its config is recreated. Then the Worker was deployed with `npm run deploy`, which also attached the two queue consumers, and `BETTER_AUTH_SECRET` was uploaded with `wrangler secret put`. `learn-mcp-step-12-auth` has the D1 migrations applied.
 
 ## Tests
 

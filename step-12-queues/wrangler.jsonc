@@ -70,12 +70,8 @@
 	"hyperdrive": [
 		{
 			"binding": "HYPERDRIVE",
-			// TODO: replace with the id from `npx wrangler hyperdrive create
-			// learn-mcp-step-12-db --connection-string="<learn_mcp_step_12 owner URL>"`.
-			// This account already holds the free plan's 10 Hyperdrive configs,
-			// so one must be freed first; see docs/costs-and-cleanup.md. Local
-			// development and tests use the connection strings in .dev.vars.
-			"id": "REPLACE_WITH_STEP_12_HYPERDRIVE_ID"
+			// Points at learn_mcp_step_12 through the app_connector role.
+			"id": "cf4f444c686047739d749ee5fd2b5f85"
 		}
 		// HYPERDRIVE_ENTERPRISE (the dedicated tier) is omitted in this step:
 		// the account has reached its limit of 10 Hyperdrive configs and every
