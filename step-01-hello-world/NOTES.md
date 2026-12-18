@@ -1,4 +1,4 @@
-https://learn-mcp-step-01.muhammad-essa.workers.dev/mcp
+Live URL: https://learn-mcp-step-01.muhammad-essa.workers.dev/mcp
 
 # Step 01 notes: Hello World
 

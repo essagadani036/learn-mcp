@@ -1,4 +1,4 @@
-Live URL: run `npm run deploy`, then put the printed `/mcp` URL here.
+Live URL: https://learn-mcp-step-06.essagadani.workers.dev/mcp
 
 # Step 06 notes: Production data tools on Neon
 

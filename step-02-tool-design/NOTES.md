@@ -1,4 +1,4 @@
-https://learn-mcp-step-02.muhammad-essa.workers.dev/mcp
+Live URL: https://learn-mcp-step-02.muhammad-essa.workers.dev/mcp
 
 # Step 02 notes: Tool design
 

@@ -1,4 +1,4 @@
-Live URL: run `npm run deploy`, then put the printed `/mcp` URL here.
+Live URL: https://learn-mcp-step-03.essagadani.workers.dev/mcp
 
 # Step 03 notes: Resources and prompts
 
