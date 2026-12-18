@@ -1,0 +1,58 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "learn-mcp-step-11",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-12-17",
+	"account_id": "5c5a5cc9569e2123db46270f4a067d45",
+	"observability": {
+		"enabled": true
+	},
+	"vars": {
+		// The deployed Worker URL. Update this too if you deploy under another
+		// workers.dev subdomain or a custom domain.
+		"BETTER_AUTH_URL": "https://learn-mcp-step-11.essagadani.workers.dev",
+		// "workers-ai" calls @cf/baai/bge-m3 through the AI binding. Set to
+		// "test" to run locally with the deterministic test embedder.
+		"EMBEDDING_MODE": "workers-ai"
+	},
+	"ai": {
+		"binding": "AI"
+	},
+	"kv_namespaces": [
+		{
+			"binding": "CACHE",
+			"id": "34e692e3eacd464d91e881f25e778956"
+		}
+	],
+	"d1_databases": [
+		{
+			"binding": "AUTH_DB",
+			"database_name": "learn-mcp-step-11-auth",
+			"database_id": "24a0822c-2d0d-4d78-a878-a16d774c2a1e"
+		}
+	],
+	"hyperdrive": [
+		{
+			"binding": "HYPERDRIVE",
+			"id": "ced603c83be54f3e8fe41b45b9326b9c"
+		}
+		// HYPERDRIVE_ENTERPRISE (the dedicated tier) is omitted in this step:
+		// the account has reached its limit of 10 Hyperdrive configs and every
+		// earlier step still needs its own. Dedicated-tier companies get a
+		// clear "binding is not configured" error, and their test is skipped.
+	],
+	"durable_objects": {
+		"bindings": [
+			{
+				"name": "USER_STATE",
+				"class_name": "UserState"
+			}
+		]
+	},
+	"migrations": [
+		{
+			"tag": "v1",
+			"new_sqlite_classes": ["UserState"]
+		}
+	]
+}
