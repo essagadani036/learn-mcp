@@ -1,0 +1,115 @@
+.button {
+  font: inherit;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.widget-lead {
+  margin: 0 0 12px;
+  line-height: 1.45;
+}
+
+.stage-list {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.stage {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+}
+
+.stage-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  font-size: 12px;
+}
+
+.stage-done .stage-mark {
+  background: #1a7f37;
+  border-color: #1a7f37;
+  color: #fff;
+}
+
+.stage-current {
+  border-color: #0969da;
+  box-shadow: inset 3px 0 0 #0969da;
+}
+
+.stage-failed {
+  border-color: #cf222e;
+  box-shadow: inset 3px 0 0 #cf222e;
+}
+
+.stage-todo {
+  opacity: 0.6;
+}
+
+.stage-note {
+  margin-left: auto;
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+.widget-meta {
+  margin: 0 0 12px;
+  font-size: 13px;
+  opacity: 0.85;
+}
+
+.widget-section-title {
+  font-size: 15px;
+  margin: 14px 0 8px;
+}
+
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 8px;
+  margin: 0 0 10px;
+}
+
+.metric-grid div {
+  border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+
+.metric-grid dt {
+  font-size: 12px;
+  opacity: 0.75;
+}
+
+.metric-grid dd {
+  margin: 2px 0 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.top-list {
+  margin: 0;
+  padding-left: 18px;
+  line-height: 1.5;
+}
