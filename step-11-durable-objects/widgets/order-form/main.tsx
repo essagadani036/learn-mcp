@@ -79,6 +79,9 @@ function OrderForm() {
   const lastInput = useRef<Record<string, unknown> | undefined>(undefined);
 
   const [customerEmail, setCustomerEmail] = useState("");
+  const [customerName, setCustomerName] = useState("");
+  const [customerCity, setCustomerCity] = useState("");
+  const [isNewCustomer, setIsNewCustomer] = useState(false);
   const [orderedAt, setOrderedAt] = useState("");
   const [lines, setLines] = useState<FormLine[]>([
     { key: 0, product: "", quantity: "1" },
@@ -89,6 +92,9 @@ function OrderForm() {
 
   function resetForm() {
     setCustomerEmail("");
+    setCustomerName("");
+    setCustomerCity("");
+    setIsNewCustomer(false);
     setOrderedAt("");
     setLines([{ key: nextKey.current++, product: "", quantity: "1" }]);
   }
@@ -195,6 +201,19 @@ function OrderForm() {
       return;
     }
 
+    const newCustomerName = customerName.trim();
+    const newCustomerCity = customerCity.trim();
+    if (isNewCustomer) {
+      if (!newCustomerName) {
+        setFormError("Enter the new customer's name, or untick \"New customer\".");
+        return;
+      }
+      if (!newCustomerCity) {
+        setFormError("Enter the new customer's city, or untick \"New customer\".");
+        return;
+      }
+    }
+
     const items: Array<{ product_name: string; quantity: number }> = [];
     for (const line of lines) {
       const name = line.product.trim();
@@ -220,6 +239,31 @@ function OrderForm() {
 
     setSubmitting(true);
     try {
+      if (isNewCustomer) {
+        // Registering first makes the order's customer lookup succeed. The
+        // tool is idempotent, so an email that already exists is returned
+        // without changing the customer and the order can still be saved.
+        const registered = normalizeToolResult(
+          await app.callServerTool({
+            name: "register_customer",
+            arguments: {
+              name: newCustomerName,
+              email,
+              city: newCustomerCity,
+            },
+          }),
+        );
+        if (registered.isError) {
+          setFormError(
+            errorText(
+              registered,
+              "The customer could not be registered. Check the details and try again.",
+            ),
+          );
+          return;
+        }
+      }
+
       // callServerTool goes widget -> host -> this MCP server's create_order,
       // which resolves the company from the signed-in token again.
       const result = normalizeToolResult(
@@ -345,7 +389,7 @@ function OrderForm() {
   return (
     <WidgetShell
       title="New order"
-      subtitle="Record an order for an existing customer in your company."
+      subtitle="Record an order for a customer in your company, or register a new one."
       style={style}
     >
       {formError ? <Notice kind="error">{formError}</Notice> : null}
@@ -364,8 +408,63 @@ function OrderForm() {
             value={customerEmail}
             onChange={(event) => setCustomerEmail(event.target.value)}
             disabled={submitting}
+            aria-describedby={`${fieldId}-email-hint`}
             required
           />
+          <p className="hint" id={`${fieldId}-email-hint`}>
+            Use an existing customer&apos;s email, or tick &ldquo;New customer&rdquo; below.
+          </p>
+        </div>
+
+        <div className="new-customer">
+          <label className="checkbox-row">
+            <input
+              type="checkbox"
+              name="is_new_customer"
+              checked={isNewCustomer}
+              onChange={(event) => setIsNewCustomer(event.target.checked)}
+              disabled={submitting}
+              aria-controls={`${fieldId}-new-customer-fields`}
+            />
+            <span>New customer — register them while saving</span>
+          </label>
+          {isNewCustomer ? (
+            <div className="new-customer-fields" id={`${fieldId}-new-customer-fields`}>
+              <div className="field">
+                <label htmlFor={`${fieldId}-customer-name`}>Customer name</label>
+                <input
+                  id={`${fieldId}-customer-name`}
+                  name="customer_name"
+                  type="text"
+                  autoComplete="organization"
+                  placeholder="e.g. Karachi Foods"
+                  value={customerName}
+                  onChange={(event) => setCustomerName(event.target.value)}
+                  disabled={submitting}
+                  maxLength={120}
+                  required
+                />
+              </div>
+              <div className="field">
+                <label htmlFor={`${fieldId}-customer-city`}>City</label>
+                <input
+                  id={`${fieldId}-customer-city`}
+                  name="customer_city"
+                  type="text"
+                  autoComplete="address-level2"
+                  placeholder="e.g. Karachi"
+                  value={customerCity}
+                  onChange={(event) => setCustomerCity(event.target.value)}
+                  disabled={submitting}
+                  maxLength={120}
+                  required
+                />
+              </div>
+              <p className="hint">
+                If this email is already registered, the existing customer is kept unchanged.
+              </p>
+            </div>
+          ) : null}
         </div>
 
         <div className="field">

@@ -40,6 +40,18 @@ export function createAuth() {
       enabled: true,
       requireEmailVerification: false,
     },
+    // The sign-up form may send a company name. It is stored on the user row
+    // by Better Auth and used once by the user.create hook below to name the
+    // personal company; later sign-ups without it fall back to the user's name.
+    user: {
+      additionalFields: {
+        companyName: {
+          type: "string",
+          required: false,
+          input: true,
+        },
+      },
+    },
     // The jwt plugin's /token route mints session JWTs, and those must never be
     // accepted as MCP access tokens.
     disabledPaths: ["/token"],
@@ -68,10 +80,18 @@ export function createAuth() {
 
             // The adapter generates IDs, so the member row must use the ID of
             // the organization it just created, not one we invented.
+            const rawCompanyName = (user as Record<string, unknown>).companyName;
+            const suggestedCompanyName =
+              typeof rawCompanyName === "string" ? rawCompanyName.trim() : "";
+            const organizationName =
+              suggestedCompanyName.length > 0
+                ? suggestedCompanyName.slice(0, 120)
+                : `${user.name}'s company`;
+
             const organization = await adapter.create<{ id: string }>({
               model: "organization",
               data: {
-                name: `${user.name}'s company`,
+                name: organizationName,
                 slug: `personal-${user.id}`,
                 createdAt: now,
               },

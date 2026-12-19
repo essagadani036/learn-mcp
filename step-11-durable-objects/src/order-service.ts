@@ -123,7 +123,7 @@ export async function createOrderForTenant(
       // Throwing rolls the transaction back, so a half-made order is never
       // committed.
       throw new OrderInputError(
-        `No customer with the email "${input.customer_email}" in your company. Check the email, or ask the user for the right one.`,
+        `No customer with the email "${input.customer_email}" in your company. Check the email, or use register_customer to add them if they are new.`,
       );
     }
 

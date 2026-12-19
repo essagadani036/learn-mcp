@@ -3,6 +3,7 @@ import { Client } from "pg";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import authMigrationSql from "../../migrations/0001_auth.sql?raw";
 import tenantsMigrationSql from "../../migrations/0002_tenants.sql?raw";
+import userCompanyNameMigrationSql from "../../migrations/0003_user_company_name.sql?raw";
 import { forTenant } from "../../src/db";
 import { mcpFetch } from "../../src/mcp";
 import {
@@ -130,6 +131,13 @@ beforeAll(async () => {
   ).all();
   if (authTable.results.length === 0) {
     await applySql(authMigrationSql);
+  }
+
+  const userColumns = await env.AUTH_DB.prepare(
+    'PRAGMA table_info("user")',
+  ).all<{ name: string }>();
+  if (!userColumns.results.some((column) => column.name === "companyName")) {
+    await applySql(userCompanyNameMigrationSql);
   }
 
   const tenantsTable = await env.AUTH_DB.prepare(

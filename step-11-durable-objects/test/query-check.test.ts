@@ -19,6 +19,10 @@ import {
   DESIGN_COMPARISONS,
 } from "../src/sales";
 import {
+  findCustomerByEmailFull,
+  insertCustomer,
+} from "../src/customers";
+import {
   buildPolicySearchQuery,
   buildProductSearchQuery,
   LIST_PRODUCTS_TO_EMBED,
@@ -60,6 +64,7 @@ const READ_QUERIES: Array<[string, string]> = [
       ] as [string, string],
   ),
   ["findCustomerByEmail", findCustomerByEmail],
+  ["findCustomerByEmailFull", findCustomerByEmailFull],
   ["findOrderByDraft", findOrderByDraft],
   ["findProductByName", findProductByName],
   ["nextOrderId", nextOrderId],
@@ -75,7 +80,12 @@ describe("query check", () => {
   });
 
   it("writes always name org_id as a column", () => {
-    for (const sql of [insertOrder, insertOrderWithDraft, insertOrderItem]) {
+    for (const sql of [
+      insertOrder,
+      insertOrderWithDraft,
+      insertOrderItem,
+      insertCustomer,
+    ]) {
       expect(sql).toMatch(/insert into \w+ \(org_id,/);
     }
   });

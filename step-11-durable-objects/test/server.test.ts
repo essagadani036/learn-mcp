@@ -9,6 +9,7 @@ import m005 from "../db/migrations/005_seed_company.sql?raw";
 import m014 from "../db/migrations/014_draft_idempotency.sql?raw";
 import authMigrationSql from "../migrations/0001_auth.sql?raw";
 import tenantsMigrationSql from "../migrations/0002_tenants.sql?raw";
+import userCompanyNameMigrationSql from "../migrations/0003_user_company_name.sql?raw";
 import { mcpFetch, type McpRequestHandler } from "../src/mcp";
 import { DRAFT_KEY, userStateFor } from "../src/user-state";
 import {
@@ -179,6 +180,13 @@ beforeAll(async () => {
 
   if (results.length === 0) {
     await env.AUTH_DB.exec(authMigrationSql);
+  }
+
+  const userColumns = await env.AUTH_DB.prepare(
+    'PRAGMA table_info("user")',
+  ).all<{ name: string }>();
+  if (!userColumns.results.some((column) => column.name === "companyName")) {
+    await env.AUTH_DB.exec(userCompanyNameMigrationSql);
   }
 
   const tenants = await env.AUTH_DB.prepare(
@@ -635,6 +643,128 @@ describe.skipIf(!hasDatabase)("sales tools against a real database", () => {
     ).nextCursor;
     expect(afterCursor).toEqual(beforeCursor);
     expect(count).toBeGreaterThan(0);
+  });
+
+  it("registers a customer once for the caller's company and then accepts their order", async () => {
+    const handler = mcpFetch(demoCompany);
+    const email = `new-customer-${crypto.randomUUID()}@example.com`;
+
+    const registered = await callTool(
+      handler,
+      "register_customer",
+      { name: "Quetta Fresh Mart", email, city: "Quetta" },
+      1,
+    );
+    expect(
+      registered.result?.isError,
+      registered.result?.content?.[0]?.text,
+    ).not.toBe(true);
+    const customer = registered.result?.structuredContent as {
+      customer_id: string;
+      name: string;
+      email: string;
+      city: string;
+      created: boolean;
+    };
+    expect(customer).toEqual({
+      customer_id: expect.any(String),
+      name: "Quetta Fresh Mart",
+      email,
+      city: "Quetta",
+      created: true,
+    });
+
+    // A repeat call with the same email (in another case) returns the existing
+    // customer unchanged, so retries are safe.
+    const repeated = await callTool(
+      handler,
+      "register_customer",
+      { name: "Someone Else", email: email.toUpperCase(), city: "Lahore" },
+      2,
+    );
+    expect(
+      repeated.result?.isError,
+      repeated.result?.content?.[0]?.text,
+    ).not.toBe(true);
+    expect(repeated.result?.structuredContent).toEqual({
+      ...customer,
+      created: false,
+    });
+
+    const ordered = await callTool(
+      handler,
+      "create_order",
+      {
+        customer_email: email,
+        items: [{ product_name: "Rice 25kg", quantity: 1 }],
+      },
+      3,
+    );
+    expect(ordered.result?.isError, ordered.result?.content?.[0]?.text).not.toBe(
+      true,
+    );
+    const order = ordered.result?.structuredContent as {
+      customer: string;
+      email: string;
+    };
+    expect(order.customer).toBe("Quetta Fresh Mart");
+    expect(order.email).toBe(email);
+
+    const { forTenant } = await import("../src/db");
+    const count = await forTenant(demoCompany, async (client) => {
+      const result = await client.query<{ count: number }>(
+        "select count(*)::int as count from customers where org_id = $1 and lower(email) = lower($2)",
+        [demoCompany.orgId, email],
+      );
+      return result.rows[0]?.count;
+    });
+    expect(count).toBe(1);
+  });
+
+  it("keeps a newly registered customer out of other companies", async () => {
+    const handler = mcpFetch(demoCompany);
+    const email = `private-customer-${crypto.randomUUID()}@example.com`;
+
+    const registered = await callTool(
+      handler,
+      "register_customer",
+      { name: "Multan New Store", email, city: "Multan" },
+      1,
+    );
+    expect(
+      registered.result?.isError,
+      registered.result?.content?.[0]?.text,
+    ).not.toBe(true);
+
+    const otherTenant: Tenant = {
+      userId: "customer-isolation-user",
+      orgId: "customer-isolation-company",
+      role: "admin",
+      tier: "shared",
+    };
+    const { forTenant } = await import("../src/db");
+    const visibleRows = await forTenant(otherTenant, async (client) => {
+      const result = await client.query(
+        "select customer_id from customers where org_id = $1 and lower(email) = lower($2)",
+        [otherTenant.orgId, email],
+      );
+      return result.rows;
+    });
+    expect(visibleRows).toEqual([]);
+
+    // create_order checks the customer in the caller's company first, so the
+    // other company is refused even before product checks run.
+    const ordered = await callTool(
+      mcpFetch(otherTenant),
+      "create_order",
+      {
+        customer_email: email,
+        items: [{ product_name: "Rice 25kg", quantity: 1 }],
+      },
+      1,
+    );
+    expect(ordered.result?.isError).toBe(true);
+    expect(ordered.result?.content?.[0]?.text).toContain("No customer");
   });
 
   it("submits a saved draft as an order once and clears the draft after saving", async () => {

@@ -34,6 +34,10 @@ import {
   OrderInputError,
   type OrderResult,
 } from "./order-service";
+import {
+  registerCustomerForTenant,
+  registerCustomerInput,
+} from "./customers";
 import { checkWriteLimit } from "./rate-limit";
 import { userStateFor, type Draft } from "./user-state";
 import { baseUrl } from "./auth";
@@ -614,7 +618,7 @@ function registerProductionTools(server: McpServer, tenant: Tenant): void {
     {
       title: "Create an order",
       description:
-        "Record a new order for an existing customer and show the result in the interactive Order form. It checks every product and quantity first, then saves the order and its lines in one transaction, copying the current product price into each line. Use it only when the user explicitly asks to create or record an order and has already given the customer email and the products; if they want to fill the order in themselves, or have not given those details, call open_order_form instead. Product names must be exact names from find_products or list_orders.",
+        "Record a new order for an existing customer and show the result in the interactive Order form. It checks every product and quantity first, then saves the order and its lines in one transaction, copying the current product price into each line. Use it only when the user explicitly asks to create or record an order and has already given the customer email and the products; if they want to fill the order in themselves, or have not given those details, call open_order_form instead. If no customer has that email, confirm their name, email and city, register them with register_customer, then retry. Product names must be exact names from find_products or list_orders.",
       inputSchema: createOrderInput,
       outputSchema: orderResultSchema,
       annotations: {
@@ -648,6 +652,51 @@ function registerProductionTools(server: McpServer, tenant: Tenant): void {
           `Could not create the order: ${
             error instanceof Error ? error.message : "unknown error"
           }. Nothing was saved; fix the input and try again.`,
+        );
+      }
+    },
+  );
+
+  server.registerTool(
+    "register_customer",
+    {
+      title: "Register a customer",
+      description:
+        "Register a customer in the signed-in user's company so orders can be created for their email. Use it when the user asks to add or register a customer, or when create_order reports no customer with that email and the user gives the customer's name, email and city. Repeating the call for an existing email returns the existing customer with created: false and changes nothing. Only use details the user gave or confirmed; never invent an email, name or city.",
+      inputSchema: registerCustomerInput,
+      outputSchema: z.object({
+        customer_id: z.string(),
+        name: z.string(),
+        email: z.string(),
+        city: z.string(),
+        created: z.boolean(),
+      }),
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      },
+    },
+    async (input) => {
+      const limit = await checkWriteLimit(tenant);
+      if (!limit.ok) return toolError(limit.message);
+
+      try {
+        const customer = await registerCustomerForTenant(tenant, input);
+        const text = customer.created
+          ? `Registered customer ${customer.name} (${customer.email}) in ${customer.city} with ID ${customer.customer_id}. You can now create orders for this email.`
+          : `A customer with the email ${customer.email} already exists in your company: ${customer.name} (${customer.city}), ID ${customer.customer_id}. Nothing was changed; use this email for the order.`;
+
+        return {
+          content: [{ type: "text", text }],
+          structuredContent: customer,
+        };
+      } catch (error) {
+        return toolError(
+          `Could not register the customer: ${
+            error instanceof Error ? error.message : "unknown error"
+          }. Nothing was saved; check the details and try again.`,
         );
       }
     },
