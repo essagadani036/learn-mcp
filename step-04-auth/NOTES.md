@@ -1,5 +1,7 @@
 Live URL: run `npm run deploy`, then put the printed `/mcp` URL here.
 
+> Note: this step's D1 database (`learn-mcp-step-04-auth`) was exported to `C:\Users\Iqrar Ahmed\Desktop\learn-mcp-d1-exports\step-04-auth.sql` and deleted on December 22, 2026 to free a D1 slot for step 15. The Worker's sign-in will not work until the database is restored or recreated.
+
 # Step 04 notes: Auth with Better Auth and D1
 
 This Worker is the step 3 notes server, now behind sign-in. Better Auth is the OAuth authorization server that Claude and ChatGPT talk to when a user adds the connector, and Cloudflare D1 stores its users, sessions, OAuth clients and consents. Every signed-in user belongs to a company (a tenant) with a role, and every note key starts with that company and user.

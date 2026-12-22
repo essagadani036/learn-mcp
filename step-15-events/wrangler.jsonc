@@ -1,0 +1,127 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "learn-mcp-step-15",
+	"main": "src/index.ts",
+	// The newest compatibility date workerd supports. Move it forward when a
+	// newer workerd is installed (see the step's NOTES.md).
+	"compatibility_date": "2026-12-17",
+	"account_id": "5c5a5cc9569e2123db46270f4a067d45",
+	"observability": {
+		"enabled": true
+	},
+	"vars": {
+		// The deployed Worker URL. Update this too if you deploy under another
+		// workers.dev subdomain or a custom domain.
+		"BETTER_AUTH_URL": "https://learn-mcp-step-15.essagadani.workers.dev",
+		// "workers-ai" calls @cf/baai/bge-m3 through the AI binding. Set to
+		// "test" to run locally with the deterministic test embedder.
+		"EMBEDDING_MODE": "workers-ai"
+	},
+	"ai": {
+		"binding": "AI"
+	},
+	"kv_namespaces": [
+		{
+			"binding": "CACHE",
+			"id": "4ca76be74cb149af994f7c3a3cec8cfe"
+		}
+	],
+	"d1_databases": [
+		{
+			"binding": "AUTH_DB",
+			"database_name": "learn-mcp-step-15-auth",
+			"database_id": "864e1a31-1732-4ffb-8305-56ce6d539a9a"
+		}
+	],
+	"queues": {
+		"producers": [
+			{
+				// bulk_import_orders sends one message per batch of up to 50 rows.
+				"binding": "ORDER_IMPORTS",
+				"queue": "learn-mcp-step-15-order-imports"
+			},
+			{
+				// The outbox publisher sends one message per committed
+				// business event, so a slow client never blocks a tool call.
+				"binding": "EVENTS",
+				"queue": "learn-mcp-step-15-events"
+			}
+		],
+		"consumers": [
+			{
+				"queue": "learn-mcp-step-15-order-imports",
+				// Each message carries up to 50 CSV rows, so 5 messages is at
+				// most 250 rows per invocation: short enough to finish well
+				// inside the consumer's time limit.
+				"max_batch_size": 5,
+				"max_batch_timeout": 5,
+				// After 3 retries the message goes to the dead-letter queue,
+				// where the DLQ consumer records its rows as failed.
+				"max_retries": 3,
+				"dead_letter_queue": "learn-mcp-step-15-order-imports-dlq",
+				// Keep concurrent consumers low so fewer batches compete for
+				// the same import row lock and order IDs.
+				"max_concurrency": 2
+			},
+			{
+				"queue": "learn-mcp-step-15-order-imports-dlq",
+				"max_batch_size": 5,
+				"max_batch_timeout": 5,
+				"max_retries": 3,
+				"max_concurrency": 1
+			},
+			{
+				// Delivers each outbox event to the subscribers of its company
+				// and marks it published. Delivery is at least once; consumers
+				// deduplicate by event ID.
+				"queue": "learn-mcp-step-15-events",
+				"max_batch_size": 10,
+				"max_batch_timeout": 5,
+				"max_retries": 3,
+				"dead_letter_queue": "learn-mcp-step-15-events-dlq",
+				"max_concurrency": 2
+			},
+			{
+				"queue": "learn-mcp-step-15-events-dlq",
+				"max_batch_size": 10,
+				"max_batch_timeout": 5,
+				"max_retries": 3,
+				"max_concurrency": 1
+			}
+		]
+	},
+	"workflows": [
+		{
+			// generate_sales_report: one durable run per start_sales_report call.
+			"binding": "SALES_REPORT_WORKFLOW",
+			"name": "learn-mcp-step-15-sales-report",
+			"class_name": "SalesReportWorkflow"
+		}
+	],
+	"hyperdrive": [
+		{
+			"binding": "HYPERDRIVE",
+			// Created for learn_mcp_step_15 with the app_connector role and
+			// query caching off.
+			"id": "08c01ec165654767a9050f8782752165"
+		}
+		// HYPERDRIVE_ENTERPRISE (the dedicated tier) is omitted in this step:
+		// the account has reached its limit of 10 Hyperdrive configs. A
+		// dedicated-tier company gets a clear "binding is not configured"
+		// error, and its test is skipped.
+	],
+	"durable_objects": {
+		"bindings": [
+			{
+				"name": "USER_STATE",
+				"class_name": "UserState"
+			}
+		]
+	},
+	"migrations": [
+		{
+			"tag": "v1",
+			"new_sqlite_classes": ["UserState"]
+		}
+	]
+}
