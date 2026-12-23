@@ -150,8 +150,9 @@ The README notes elicitation became generally available in Claude in November
   than a real failure.
   - `npx vitest run test/reports.test.ts`: 21 passed (about 18 minutes here).
   - `npx vitest run test/durable-objects.test.ts`: 8 passed.
-  - `npx vitest run test/imports.test.ts`: see `imports-run-1.log` in this
-    folder (git-ignored) for the latest result.
+  - `npx vitest run test/imports.test.ts`: 18 passed (its database
+    `beforeEach` hook now allows 120 seconds instead of the 10-second
+    default, which was timing out on slow connections).
 - The database-backed tests connect to Neon from the Workers Vitest runtime
   and are slow on this machine; the `Postgres connection error: socket has
   been closed` lines on stderr are retry noise from closed test connections,
