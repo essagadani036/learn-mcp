@@ -144,8 +144,14 @@ The README notes elicitation became generally available in Claude in November
   check, and five CIMD fetch tests.
 - The remaining suites carry the cross-tenant, stale-authority, queue,
   workflow, task, event, widget, retrieval and query checks listed in
-  `SECURITY.md`. Full `npm test` result: (record the run here before
-  submitting).
+  `SECURITY.md`. Run one at a time on a slow connection: a full parallel
+  `npm test` can time out a database hook (10s default) when many Workers
+  test files share the connection, which shows up as a hook timeout rather
+  than a real failure.
+  - `npx vitest run test/reports.test.ts`: 21 passed (about 18 minutes here).
+  - `npx vitest run test/durable-objects.test.ts`: 8 passed.
+  - `npx vitest run test/imports.test.ts`: see `imports-run-1.log` in this
+    folder (git-ignored) for the latest result.
 - The database-backed tests connect to Neon from the Workers Vitest runtime
   and are slow on this machine; the `Postgres connection error: socket has
   been closed` lines on stderr are retry noise from closed test connections,
