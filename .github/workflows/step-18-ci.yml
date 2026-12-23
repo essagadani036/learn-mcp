@@ -1,0 +1,176 @@
+name: Step 18 CI/CD
+
+# Tests run on every push and pull request that touches the step. On main they
+# gate a staging deploy, then the step-18 eval set runs against staging and
+# must keep its pass rate, and only then can production be deployed: by hand
+# (workflow_dispatch) through the "production" GitHub environment, which is
+# configured with required reviewers, so a person approves the release.
+#
+# GitHub only reads workflows from the repository root, which is why this file
+# is not inside the step folder.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "step-18-deploy-and-test/**"
+      - ".github/workflows/step-18-ci.yml"
+  pull_request:
+    paths:
+      - "step-18-deploy-and-test/**"
+      - ".github/workflows/step-18-ci.yml"
+  workflow_dispatch:
+    inputs:
+      deploy_production:
+        description: Deploy to production after the tests and the eval gate pass
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: step-18-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  WORKING_DIRECTORY: step-18-deploy-and-test
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: step-18-deploy-and-test
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+
+      - run: npm ci
+
+      - run: npm run typecheck
+
+      - name: Tests in the Workers runtime
+        run: npm test
+        env:
+          # Optional. The database-backed and cross-tenant suites run only when
+          # these are set; otherwise they skip and the rest still runs. Point
+          # them at staging (never production). Fork pull requests never get
+          # secrets, so they always run the skipping path.
+          DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+          CONNECTOR_DB_PASSWORD: ${{ secrets.CONNECTOR_DB_PASSWORD }}
+          CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE: ${{ secrets.HYPERDRIVE_LOCAL_CONNECTION_STRING }}
+
+      - name: Architecture check
+        run: bash scripts/check-architecture.sh
+
+      - name: Eval set is valid (sends nothing)
+        run: node scripts/evals.ts --dry-run
+
+  deploy-staging:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment: staging
+    defaults:
+      run:
+        working-directory: step-18-deploy-and-test
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+
+      - run: npm ci
+
+      # The widgets are bundled into ui:// resources before Wrangler uploads.
+      - run: npm run build:widgets
+
+      - name: Deploy to staging
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: step-18-deploy-and-test
+          command: deploy --env staging
+          # Secrets are set once by hand per environment:
+          #   npx wrangler secret put BETTER_AUTH_SECRET --env staging
+          #   npx wrangler secret put CONFIRMATION_SECRET --env staging
+          # and keep them out of the repository and the workflow.
+
+  eval-gate:
+    needs: deploy-staging
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: step-18-deploy-and-test
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+
+      - run: npm ci
+
+      # Runs the step-17 eval set against staging through the Claude API's MCP
+      # connector and fails when the pass rate drops below 85%, so a release
+      # that makes tool choice worse never reaches production.
+      # STAGING_MCP_ACCESS_TOKEN is an OAuth token for staging and expires:
+      # refresh it when the gate starts failing with 401.
+      - name: Eval against staging (must keep its pass rate)
+        run: npm run evals -- --min-pass-rate=0.85
+        env:
+          MCP_URL: ${{ secrets.STAGING_MCP_URL }}
+          MCP_ACCESS_TOKEN: ${{ secrets.STAGING_MCP_ACCESS_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-results
+          path: step-18-deploy-and-test/evals/results-automated.md
+
+  deploy-production:
+    needs: eval-gate
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy_production
+    runs-on: ubuntu-latest
+    # Required reviewers on this environment are the manual approval.
+    environment: production
+    defaults:
+      run:
+        working-directory: step-18-deploy-and-test
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+
+      - run: npm ci
+
+      - run: npm run build:widgets
+
+      - name: Deploy to production
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: step-18-deploy-and-test
+          command: deploy --env production
+
+      # After the deploy, watch the release: Workers Logs and Traces for this
+      # Worker, and the error rate in the dashboard. If it is worse than the
+      # previous version, roll back (see RELEASE.md).

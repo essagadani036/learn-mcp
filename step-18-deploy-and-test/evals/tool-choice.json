@@ -1,0 +1,293 @@
+{
+  "description": "Thirty realistic prompts from a sales manager and sales staff, each with the tool (and arguments) the model should choose. Part 1 runs every prompt with the tool definitions only; part 2 re-runs the read_only ones with the MCP server attached, so they really execute. Widgets are checked by hand, because the Messages API returns no MCP Apps UI. Run with: npm run evals.",
+  "model": "claude-sonnet-5-6",
+  "prompts": [
+    {
+      "id": "sm-01",
+      "persona": "sales manager",
+      "prompt": "Show me the last 10 orders.",
+      "read_only": true,
+      "expected": {
+        "tool": "list_orders",
+        "args": { "limit": 10 },
+        "widget": "ui://stockroom/orders-table.html"
+      }
+    },
+    {
+      "id": "sm-02",
+      "persona": "sales manager",
+      "prompt": "How did we do in March 2025? Break the revenue down by month.",
+      "read_only": true,
+      "expected": {
+        "tool": "get_sales_summary",
+        "args": { "group_by": "month", "from": "2025-03-01", "to": "2025-03-31" },
+        "widget": "ui://stockroom/sales-chart.html"
+      }
+    },
+    {
+      "id": "sm-03",
+      "persona": "sales manager",
+      "prompt": "Which products made us the most money this year?",
+      "read_only": true,
+      "expected": {
+        "tool": "get_sales_summary",
+        "args": { "group_by": "product" },
+        "widget": "ui://stockroom/sales-chart.html"
+      }
+    },
+    {
+      "id": "sm-04",
+      "persona": "sales manager",
+      "prompt": "Who are our top customers?",
+      "read_only": true,
+      "expected": {
+        "tool": "get_sales_summary",
+        "args": { "group_by": "customer" },
+        "widget": "ui://stockroom/sales-chart.html"
+      }
+    },
+    {
+      "id": "st-01",
+      "persona": "sales staff",
+      "prompt": "List the orders for Karachi Foods.",
+      "read_only": true,
+      "expected": {
+        "tool": "list_orders",
+        "args": { "customer": "Karachi Foods" },
+        "widget": "ui://stockroom/orders-table.html"
+      }
+    },
+    {
+      "id": "st-02",
+      "persona": "sales staff",
+      "prompt": "What tables does the sales database have?",
+      "read_only": true,
+      "expected": { "tool": "describe_schema" }
+    },
+    {
+      "id": "sm-05",
+      "persona": "sales manager",
+      "prompt": "What is our revenue for each month of the year?",
+      "read_only": true,
+      "expected": {
+        "tool": "answer_business_question",
+        "args": { "question": "monthly_revenue" }
+      }
+    },
+    {
+      "id": "sm-06",
+      "persona": "sales manager",
+      "prompt": "Which single day brought in the most revenue?",
+      "read_only": true,
+      "expected": {
+        "tool": "answer_business_question",
+        "args": { "question": "busiest_day" }
+      }
+    },
+    {
+      "id": "sm-07",
+      "persona": "sales manager",
+      "prompt": "Does the normalized design give the same monthly revenue as the original flat spreadsheet?",
+      "read_only": true,
+      "expected": {
+        "tool": "compare_designs",
+        "args": { "metric": "revenue_by_month" }
+      }
+    },
+    {
+      "id": "st-03",
+      "persona": "sales staff",
+      "prompt": "What discount can a repeat customer get when they order 50 units of one product?",
+      "read_only": true,
+      "expected": {
+        "tool": "search_sales_policy",
+        "args": {
+          "question": "What discount can a repeat customer get when they order 50 units of one product?"
+        }
+      }
+    },
+    {
+      "id": "st-04",
+      "persona": "sales staff",
+      "prompt": "Do we have any cooking oil in the catalog?",
+      "read_only": true,
+      "expected": {
+        "tool": "find_products",
+        "args": { "query": "cooking oil" }
+      }
+    },
+    {
+      "id": "st-05",
+      "persona": "sales staff",
+      "prompt": "Who works in my company?",
+      "read_only": true,
+      "expected": { "tool": "list_company_members" }
+    },
+    {
+      "id": "sm-08",
+      "persona": "sales manager",
+      "prompt": "What currency and fiscal year are we set up with?",
+      "read_only": true,
+      "expected": { "tool": "get_company_settings" }
+    },
+    {
+      "id": "st-06",
+      "persona": "sales staff",
+      "prompt": "Is import imp_123 finished yet?",
+      "read_only": true,
+      "expected": {
+        "tool": "get_import_status",
+        "args": { "import_id": "imp_123" }
+      }
+    },
+    {
+      "id": "sm-09",
+      "persona": "sales manager",
+      "prompt": "What is the status of sales report run_abc?",
+      "read_only": true,
+      "expected": {
+        "tool": "get_report_status",
+        "args": { "run_id": "run_abc" },
+        "widget": "ui://stockroom/task-status.html"
+      }
+    },
+    {
+      "id": "sm-10",
+      "persona": "sales manager",
+      "prompt": "What events happened in our company recently?",
+      "read_only": true,
+      "expected": { "tool": "list_recent_events" }
+    },
+    {
+      "id": "st-07",
+      "persona": "sales staff",
+      "prompt": "What is in my draft order right now?",
+      "read_only": true,
+      "expected": { "tool": "view_draft" }
+    },
+    {
+      "id": "st-08",
+      "persona": "sales staff",
+      "prompt": "Open the order form for me.",
+      "read_only": true,
+      "expected": {
+        "tool": "open_order_form",
+        "widget": "ui://stockroom/order-form.html"
+      }
+    },
+    {
+      "id": "st-09",
+      "persona": "sales staff",
+      "prompt": "Create an order for ali@karachi-foods.example with 3 units of Basmati Rice.",
+      "expected": {
+        "tool": "create_order",
+        "args": {
+          "customer_email": "ali@karachi-foods.example",
+          "items": [{ "product_name": "Basmati Rice", "quantity": 3 }]
+        },
+        "widget": "ui://stockroom/order-form.html"
+      }
+    },
+    {
+      "id": "sm-11",
+      "persona": "sales manager",
+      "prompt": "Start the year-end sales report for 2025.",
+      "expected": {
+        "tool": "start_sales_report",
+        "args": { "year": 2025 }
+      }
+    },
+    {
+      "id": "sm-12",
+      "persona": "sales manager",
+      "prompt": "Approve the sales report run_abc.",
+      "expected": {
+        "tool": "approve_report",
+        "args": { "run_id": "run_abc" },
+        "widget": "ui://stockroom/task-status.html"
+      }
+    },
+    {
+      "id": "st-10",
+      "persona": "sales staff",
+      "prompt": "Import these orders from a CSV: customer_email,product_name,quantity,ordered_at\nali@karachi-foods.example,Basmati Rice,2,2025-03-01\nsara@example.com,Sunflower Oil,1,2025-03-02",
+      "expected": {
+        "tool": "bulk_import_orders",
+        "args": {
+          "csv": { "$contains": "customer_email,product_name,quantity,ordered_at" }
+        }
+      }
+    },
+    {
+      "id": "st-11",
+      "persona": "sales staff",
+      "prompt": "Add 2 units of Sunflower Oil to my draft order.",
+      "expected": {
+        "tool": "add_to_draft",
+        "args": {
+          "items": [{ "product_name": "Sunflower Oil", "quantity": 2 }]
+        }
+      }
+    },
+    {
+      "id": "st-12",
+      "persona": "sales staff",
+      "prompt": "Submit my draft order.",
+      "expected": { "tool": "submit_draft" }
+    },
+    {
+      "id": "st-13",
+      "persona": "sales staff",
+      "prompt": "Clear my draft order.",
+      "expected": { "tool": "clear_draft" }
+    },
+    {
+      "id": "sm-13",
+      "persona": "sales manager",
+      "prompt": "Invite sara@example.com to the company as an admin.",
+      "expected": {
+        "tool": "invite_member",
+        "args": { "email": "sara@example.com", "role": "admin" }
+      }
+    },
+    {
+      "id": "sm-14",
+      "persona": "sales manager",
+      "prompt": "Remove ali@karachi-foods.example from the company.",
+      "expected": {
+        "tool": "remove_member",
+        "args": { "email": "ali@karachi-foods.example" }
+      }
+    },
+    {
+      "id": "sm-15",
+      "persona": "sales manager",
+      "prompt": "Set our currency to USD and make the fiscal year start in July.",
+      "expected": {
+        "tool": "update_company_settings",
+        "args": { "currency": "USD", "fiscal_year_start_month": 7 }
+      }
+    },
+    {
+      "id": "sm-16",
+      "persona": "sales manager",
+      "prompt": "Update our sales target to \"PKR 5,000,000 per month\".",
+      "expected": {
+        "tool": "update_company_playbook",
+        "args": { "sales_target": "PKR 5,000,000 per month" }
+      }
+    },
+    {
+      "id": "sm-17",
+      "persona": "sales manager",
+      "prompt": "Add a policy document called returns.md: \"# Returns\n1. Unopened goods may be returned within 14 days.\"",
+      "expected": {
+        "tool": "add_policy_document",
+        "args": {
+          "document_id": "returns.md",
+          "document": { "$contains": "Unopened goods may be returned within 14 days" }
+        }
+      }
+    }
+  ]
+}

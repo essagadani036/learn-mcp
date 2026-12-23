@@ -1,0 +1,45 @@
+# Copy this file to .dev.vars for local development, never commit .dev.vars.
+# For a named environment, use .dev.vars.staging or .dev.vars.production
+# instead: Wrangler loads that file (and not .dev.vars) for
+# `wrangler dev --env staging`, so it must repeat every value you need.
+# Generate a secret with: node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
+BETTER_AUTH_SECRET=replace-with-a-long-random-secret
+BETTER_AUTH_URL=http://localhost:8787
+
+# HMAC key that seals destructive-action confirmations (requestState and the
+# two-call fallback token). At least 32 bytes; set it as a Wrangler secret in
+# production with: wrangler secret put CONFIRMATION_SECRET
+CONFIRMATION_SECRET=replace-with-another-long-random-secret
+
+# Owner role: migrations and seed scripts only (never the Worker).
+DATABASE_URL=postgresql://owner:password@host/shared_database?sslmode=require
+ENTERPRISE_DATABASE_URL=postgresql://owner:password@host/enterprise_database?sslmode=require
+
+# Connector role: the password set on app_connector, and the connection
+# strings Hyperdrive uses locally (they must include the password).
+CONNECTOR_DB_PASSWORD=replace-with-the-connector-password
+
+# Scripts only (npm run embed, npm run eval:retrieval): a Workers AI API token
+# for calling the real model from your machine. Its name matters: Wrangler
+# reads CLOUDFLARE_API_TOKEN itself for deploys, so do not use that name here.
+# WORKERS_AI_API_TOKEN=replace-with-a-workers-ai-api-token
+# CLOUDFLARE_ACCOUNT_ID=replace-with-your-cloudflare-account-id
+
+# Optional: run the scripts with the deterministic test embedder (no network,
+# no token) instead of Workers AI.
+# EMBEDDING_MODE=test
+
+# Optional: override the similarity threshold (0 to 1) to tune retrieval.
+# RETRIEVAL_THRESHOLD=0.5
+CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=postgresql://app_connector:password@host/shared_database?sslmode=require
+CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE_ENTERPRISE=postgresql://app_connector:password@host/enterprise_database?sslmode=require
+
+# Step 18, the eval runner (npm run evals). It costs a little per run, so leave
+# the key out unless you are running it.
+# The staging server the eval reads tools/list from and runs read-only prompts
+# against, with an OAuth access token for it (the same token your client uses).
+# MCP_URL=https://learn-mcp-step-18.essagadani.workers.dev/mcp
+# MCP_ACCESS_TOKEN=replace-with-a-valid-access-token
+# ANTHROPIC_API_KEY=replace-with-an-anthropic-api-key
+# Optional: the model the eval asks (defaults to the one in evals/tool-choice.json).
+# ANTHROPIC_MODEL=claude-sonnet-5-6
