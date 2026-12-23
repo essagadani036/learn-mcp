@@ -90,6 +90,10 @@ export function mcpFetch(
 
         if (isToolCall) {
           const result = await auditResult(response);
+          span.setAttributes({
+            "mcp.outcome": result.outcome,
+            "mcp.error_type": result.errorType,
+          });
           auditToolCall({
             type: "audit.tool_call",
             at: new Date(started).toISOString(),

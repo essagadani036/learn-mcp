@@ -11,6 +11,7 @@ export type AuditErrorType =
   | "invalid_input"
   | "unknown_tool"
   | "protocol_error"
+  | "input_required"
   | "tool_error"
   | "server_error";
 
@@ -66,11 +67,15 @@ export async function auditResult(response: Response): Promise<AuditResult> {
     try {
       const body = (await response.clone().json()) as {
         error?: { code?: number };
-        result?: { isError?: boolean };
+        result?: { isError?: boolean; resultType?: string };
       };
       if (body.error !== undefined) {
         fromBody =
           body.error.code === -32602 ? "invalid_input" : "protocol_error";
+      } else if (body.result?.resultType === "input_required") {
+        // A confirmation or task input is not a failure: the call is waiting
+        // for the user, and the retry finishes it.
+        fromBody = "input_required";
       } else if (body.result?.isError === true) {
         fromBody = "tool_error";
       }

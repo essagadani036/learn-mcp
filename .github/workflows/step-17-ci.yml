@@ -1,0 +1,60 @@
+name: Step 17 CI
+
+# Runs the step-17 tests and the architecture check on every push that touches
+# the step. GitHub only reads workflows from the repository's root
+# .github/workflows/, which is why this file is not inside the step folder.
+
+on:
+  push:
+    paths:
+      - "step-17-testing-and-observability/**"
+      - ".github/workflows/step-17-ci.yml"
+  pull_request:
+    paths:
+      - "step-17-testing-and-observability/**"
+      - ".github/workflows/step-17-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: step-17-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: step-17-testing-and-observability
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-17-testing-and-observability/package-lock.json
+
+      - run: npm ci
+
+      - run: npm run typecheck
+
+      - name: Tests in the Workers runtime
+        run: npm test
+        env:
+          # Optional. The database-backed and cross-tenant suites run only when
+          # these are set; otherwise they skip and the rest still runs. Add
+          # them as repository secrets pointing at a bootcamp-only Neon
+          # database, never a production one. Fork pull requests never get
+          # secrets, so they always run the skipping path.
+          DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+          CONNECTOR_DB_PASSWORD: ${{ secrets.CONNECTOR_DB_PASSWORD }}
+          CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE: ${{ secrets.HYPERDRIVE_LOCAL_CONNECTION_STRING }}
+
+      - name: Architecture check
+        run: bash scripts/check-architecture.sh
+
+      - name: Eval set is valid (sends nothing)
+        run: node scripts/evals.ts --dry-run

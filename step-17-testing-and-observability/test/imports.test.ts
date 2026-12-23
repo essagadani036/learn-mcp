@@ -691,7 +691,9 @@ describe.skipIf(!hasDatabase)(
       await seedMember(USER_B, ORG_B, "member");
       await clearOrgData(memberA);
       await clearOrgData(memberB);
-    });
+      // Each of these opens Neon connections from the Workers test runtime,
+      // which can take longer than the 10s default hook timeout.
+    }, 120_000);
 
     it("queues CSV batches, imports valid rows, records failed rows and reports status", async () => {
       const csv = [

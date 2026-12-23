@@ -179,6 +179,13 @@ describe("auditResult", () => {
     expect(
       (await auditResult(json({ result: { isError: true } }))).errorType,
     ).toBe("tool_error");
+    expect(
+      (
+        await auditResult(
+          json({ result: { isError: true, resultType: "input_required" } }),
+        )
+      ).errorType,
+    ).toBe("input_required");
   });
 });
 

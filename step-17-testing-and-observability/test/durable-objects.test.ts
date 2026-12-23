@@ -266,7 +266,9 @@ describe("draft order tools", () => {
       add_to_draft: { readOnlyHint: false, destructiveHint: false },
       view_draft: { readOnlyHint: true, destructiveHint: false },
       clear_draft: { readOnlyHint: false, destructiveHint: true },
-      submit_draft: { readOnlyHint: false, destructiveHint: false },
+      // Submitting saves an order and clears the draft; in step 16 it asks
+      // for confirmation like the other irreversible actions.
+      submit_draft: { readOnlyHint: false, destructiveHint: true },
     };
 
     for (const [name, hints] of Object.entries(expected)) {

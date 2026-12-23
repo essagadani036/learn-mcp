@@ -550,7 +550,9 @@ describe("report tool metadata", () => {
       },
       approve_report: {
         readOnlyHint: false,
-        destructiveHint: false,
+        // Publishing a report cannot be undone, so step 16 marks it
+        // destructive and asks for confirmation.
+        destructiveHint: true,
         idempotentHint: true,
         openWorldHint: false,
       },
@@ -571,12 +573,15 @@ describe("report tool metadata", () => {
 
     const start = tools.find((tool) => tool.name === "start_sales_report");
     expect(Object.keys(start?.inputSchema?.properties ?? {})).toEqual(["year"]);
-    for (const name of ["get_report_status", "approve_report"]) {
-      const tool = tools.find((entry) => entry.name === name);
-      expect(Object.keys(tool?.inputSchema?.properties ?? {})).toEqual([
-        "run_id",
-      ]);
-    }
+    const statusTool = tools.find((entry) => entry.name === "get_report_status");
+    expect(Object.keys(statusTool?.inputSchema?.properties ?? {})).toEqual([
+      "run_id",
+    ]);
+    const approveTool = tools.find((entry) => entry.name === "approve_report");
+    expect(Object.keys(approveTool?.inputSchema?.properties ?? {})).toEqual([
+      "run_id",
+      "confirmation_token",
+    ]);
   });
 
   it("rejects a bad year and an injected company field before starting anything", async () => {
@@ -1030,6 +1035,7 @@ describe.skipIf(!hasDatabase)(
       expect(outcome.reason).toBeNull();
 
       expect(fakeStep.steps).toEqual([
+        "check report size",
         "read orders page 1",
         "compute report totals",
         "save report for approval",

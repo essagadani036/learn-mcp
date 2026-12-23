@@ -25,9 +25,9 @@ Every tool call writes one JSON line through `src/audit.ts`:
   response's status and shape. The request body (the arguments) is never read
   for logging.
 - `errorType` is one of `rate_limited`, `unauthorized`, `invalid_input`,
-  `unknown_tool`, `protocol_error`, `tool_error` or `server_error`, and is
-  absent when the call succeeded. It is a category, not a message: messages can
-  quote customer data or SQL.
+  `unknown_tool`, `protocol_error`, `input_required`, `tool_error` or
+  `server_error`, and is absent when the call succeeded. It is a category, not
+  a message: messages can quote customer data or SQL.
 - Never logged: the access token, tool arguments, customer emails, CSV rows,
   policy text, or the full database error message.
 
@@ -40,7 +40,7 @@ ID), and the audit line plus those are what Workers Logs searches.
 call produces a tree like:
 
 ```
-mcp.request (mcp.method, mcp.tool, http.response.status_code)
+mcp.request (mcp.method, mcp.tool, mcp.outcome, mcp.error_type, http.response.status_code)
 └── mcp.tool_call (mcp.tool)
     ├── db.query (db.system=postgres, db.transaction, db.tier)
     └── ... Cloudflare's automatic spans: fetch, KV, D1, the AI call
