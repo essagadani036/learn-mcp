@@ -1,0 +1,17 @@
+/* Widget-specific styles for the task-status widget. The report stages and
+ * summary live in widgets/lib/ReportView.tsx and are styled in shared.css, so
+ * the dashboard shows them the same way. */
+.button {
+  font: inherit;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}

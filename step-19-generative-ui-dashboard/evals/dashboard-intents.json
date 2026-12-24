@@ -1,0 +1,212 @@
+{
+  "description": "Twenty realistic prompts for the intent-driven dashboard, each with the tool (and arguments) the model should choose and the widget the user should then see. Run with: npm run eval:dashboard. Part 1 checks the choice with the tool definitions only; the widget column is checked by hand in Claude and ChatGPT, because the Messages API returns no MCP Apps UI.",
+  "model": "claude-sonnet-5-6",
+  "prompts": [
+    {
+      "id": "db-01",
+      "persona": "sales manager",
+      "prompt": "How did we do last quarter? Put it all on one screen.",
+      "read_only": true,
+      "expected": {
+        "tool": "show_dashboard",
+        "args": {
+          "blocks": [{ "type": "kpi" }, { "type": "chart" }, { "type": "table" }]
+        },
+        "widget": "ui://stockroom/dashboard.html"
+      }
+    },
+    {
+      "id": "db-02",
+      "persona": "sales manager",
+      "prompt": "Show me last quarter's sales forecast.",
+      "read_only": true,
+      "expected": {
+        "tool": "show_dashboard",
+        "args": { "blocks": [{ "type": "kpi" }] },
+        "widget": "ui://stockroom/dashboard.html"
+      }
+    },
+    {
+      "id": "db-03",
+      "persona": "sales manager",
+      "prompt": "Where do our sales stand this year? Just the headline numbers.",
+      "read_only": true,
+      "expected": {
+        "tool": "show_dashboard",
+        "args": { "blocks": [{ "type": "kpi" }] },
+        "widget": "ui://stockroom/dashboard.html"
+      }
+    },
+    {
+      "id": "db-04",
+      "persona": "sales manager",
+      "prompt": "Which products sell best? Show me the chart.",
+      "read_only": true,
+      "expected": {
+        "tool": "get_sales_summary",
+        "args": { "group_by": "product" },
+        "widget": "ui://stockroom/sales-chart.html"
+      }
+    },
+    {
+      "id": "db-05",
+      "persona": "sales manager",
+      "prompt": "Who are our top customers?",
+      "read_only": true,
+      "expected": {
+        "tool": "get_sales_summary",
+        "args": { "group_by": "customer" },
+        "widget": "ui://stockroom/sales-chart.html"
+      }
+    },
+    {
+      "id": "db-06",
+      "persona": "sales manager",
+      "prompt": "Show me the 10 newest orders.",
+      "read_only": true,
+      "expected": {
+        "tool": "list_orders",
+        "args": { "limit": 10 },
+        "widget": "ui://stockroom/orders-table.html"
+      }
+    },
+    {
+      "id": "db-07",
+      "persona": "sales staff",
+      "prompt": "What orders did Karachi Foods place last month?",
+      "read_only": true,
+      "expected": {
+        "tool": "list_orders",
+        "args": { "customer": "Karachi Foods" },
+        "widget": "ui://stockroom/orders-table.html"
+      }
+    },
+    {
+      "id": "db-08",
+      "persona": "sales staff",
+      "prompt": "Is there anything pending in imports, and what is in my draft order?",
+      "read_only": true,
+      "expected": {
+        "tool": "show_dashboard",
+        "args": { "blocks": [{ "type": "imports" }, { "type": "draft" }] },
+        "widget": "ui://stockroom/dashboard.html"
+      }
+    },
+    {
+      "id": "db-09",
+      "persona": "sales staff",
+      "prompt": "Where is my year-end report? Its run id is run-123.",
+      "read_only": true,
+      "expected": {
+        "tool": "get_report_status",
+        "args": { "run_id": "run-123" },
+        "widget": "ui://stockroom/task-status.html"
+      }
+    },
+    {
+      "id": "db-10",
+      "persona": "sales manager",
+      "prompt": "Give me the full monthly review for March 2025.",
+      "read_only": true,
+      "expected": {
+        "tool": "show_dashboard",
+        "args": {
+          "blocks": [{ "type": "kpi" }, { "type": "chart" }, { "type": "table" }]
+        },
+        "widget": "ui://stockroom/dashboard.html"
+      }
+    },
+    {
+      "id": "db-11",
+      "persona": "sales staff",
+      "prompt": "I need to record an order but I do not have the customer or product details yet.",
+      "read_only": true,
+      "expected": {
+        "tool": "open_order_form",
+        "widget": "ui://stockroom/order-form.html"
+      }
+    },
+    {
+      "id": "db-12",
+      "persona": "sales staff",
+      "prompt": "Which product would work for deep frying?",
+      "read_only": true,
+      "expected": { "tool": "find_products" }
+    },
+    {
+      "id": "db-13",
+      "persona": "sales manager",
+      "prompt": "What is our return policy for opened goods?",
+      "read_only": true,
+      "expected": { "tool": "search_sales_policy" }
+    },
+    {
+      "id": "db-14",
+      "persona": "sales manager",
+      "prompt": "Show the recent activity on the company.",
+      "read_only": true,
+      "expected": {
+        "tool": "show_dashboard",
+        "args": { "blocks": [{ "type": "events" }] },
+        "widget": "ui://stockroom/dashboard.html"
+      }
+    },
+    {
+      "id": "db-15",
+      "persona": "sales manager",
+      "prompt": "How many orders and units did we sell in 2025?",
+      "read_only": true,
+      "expected": {
+        "tool": "show_dashboard",
+        "args": { "blocks": [{ "type": "kpi" }] },
+        "widget": "ui://stockroom/dashboard.html"
+      }
+    },
+    {
+      "id": "db-16",
+      "persona": "sales staff",
+      "prompt": "What tables does the sales database have?",
+      "read_only": true,
+      "expected": { "tool": "describe_schema" }
+    },
+    {
+      "id": "db-17",
+      "persona": "sales manager",
+      "prompt": "Compare the original spreadsheet with our normalized tables for revenue per month.",
+      "read_only": true,
+      "expected": {
+        "tool": "compare_designs",
+        "args": { "metric": "revenue_by_month" }
+      }
+    },
+    {
+      "id": "db-18",
+      "persona": "sales manager",
+      "prompt": "Which months were weakest, and which customers should I follow up with? One screen, please.",
+      "read_only": true,
+      "expected": {
+        "tool": "show_dashboard",
+        "args": { "blocks": [{ "type": "chart" }, { "type": "table" }] },
+        "widget": "ui://stockroom/dashboard.html"
+      }
+    },
+    {
+      "id": "db-19",
+      "persona": "sales manager",
+      "prompt": "Search our policy documents for anything about credit terms.",
+      "read_only": true,
+      "expected": { "tool": "search_sales_policy" }
+    },
+    {
+      "id": "db-20",
+      "persona": "sales manager",
+      "prompt": "Open a dashboard for last quarter with the KPIs and a table of top products.",
+      "read_only": true,
+      "expected": {
+        "tool": "show_dashboard",
+        "args": { "blocks": [{ "type": "kpi" }, { "type": "table" }] },
+        "widget": "ui://stockroom/dashboard.html"
+      }
+    }
+  ]
+}

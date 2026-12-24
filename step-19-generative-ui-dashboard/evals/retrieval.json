@@ -1,0 +1,70 @@
+{
+  "description": "Fixed retrieval question set for step 08: two companies, six questions each (five answerable from that company's own policy documents and one the policies do not cover). Run with npm run eval:retrieval.",
+  "companies": ["demo-company", "matrix-company-b"],
+  "targets": {
+    "foundInTopThree": 10,
+    "correctAbstention": 2
+  },
+  "questions": [
+    {
+      "org_id": "demo-company",
+      "question": "What discount can a repeat customer get when ordering 50 units of one product?",
+      "expected": { "document": "discounts.md", "line": 3 }
+    },
+    {
+      "org_id": "demo-company",
+      "question": "How large a discount can be offered without written approval from a company director?",
+      "expected": { "document": "discounts.md", "line": 4 }
+    },
+    {
+      "org_id": "demo-company",
+      "question": "Can opened food and beverage items be returned?",
+      "expected": { "document": "returns.md", "line": 2 }
+    },
+    {
+      "org_id": "demo-company",
+      "question": "When can an established customer apply for 30-day credit terms?",
+      "expected": { "document": "credit-terms.md", "line": 2 }
+    },
+    {
+      "org_id": "demo-company",
+      "question": "What happens when an invoice is unpaid after 60 days?",
+      "expected": { "document": "credit-terms.md", "line": 4 }
+    },
+    {
+      "org_id": "demo-company",
+      "question": "Do you install cold storage rooms for restaurants?",
+      "expected": "abstain"
+    },
+    {
+      "org_id": "matrix-company-b",
+      "question": "What discount can a new customer receive on their first order?",
+      "expected": { "document": "discounts.md", "line": 2 }
+    },
+    {
+      "org_id": "matrix-company-b",
+      "question": "How many units of one product must a customer order to get 20% off?",
+      "expected": { "document": "discounts.md", "line": 3 }
+    },
+    {
+      "org_id": "matrix-company-b",
+      "question": "How long is the return window for unopened goods with proof of purchase?",
+      "expected": { "document": "returns.md", "line": 1 }
+    },
+    {
+      "org_id": "matrix-company-b",
+      "question": "Within how many days must faulty goods be reported?",
+      "expected": { "document": "returns.md", "line": 3 }
+    },
+    {
+      "org_id": "matrix-company-b",
+      "question": "What happens to accounts overdue by more than 30 days?",
+      "expected": { "document": "credit-terms.md", "line": 4 }
+    },
+    {
+      "org_id": "matrix-company-b",
+      "question": "Do you rent refrigerated trucks for flower shops?",
+      "expected": "abstain"
+    }
+  ]
+}
