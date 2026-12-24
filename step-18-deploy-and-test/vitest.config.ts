@@ -38,6 +38,9 @@ export default defineConfig({
   test: {
     // The first request in a run also warms up the Workers runtime.
     testTimeout: 60_000,
+    // Setup hooks connect to the database too, and the default 10s is too
+    // short on a cold Neon compute.
+    hookTimeout: 60_000,
     // pg is CommonJS with relative requires, which the Workers test runtime
     // cannot resolve on its own; let Vite pre-bundle it.
     deps: {

@@ -58,9 +58,13 @@ npx wrangler versions deploy --env production
 
 ## 4. Deploy
 
-- [ ] In GitHub: Actions → Step 18 CI/CD → Run workflow, tick
-      `deploy_production`. The `production` environment's required reviewer
-      approves it.
+- [ ] Merge the change to `main`. After the tests, the staging deploy and the
+      eval gate pass, the `production` job waits at the protected
+      `production` GitHub environment. Its required reviewer opens the run
+      and approves the deploy.
+- [ ] To run the pipeline by hand on `main`: GitHub → Actions → Step 18
+      CI/CD → Run workflow, tick `deploy_production`. The `production`
+      environment's required reviewer still approves it.
 - [ ] Or deploy by hand from a reviewed `main`:
 
 ```bash

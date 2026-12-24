@@ -99,7 +99,8 @@ Two things to watch on the write tools:
 | Check | Ask | Expect | Claude | Desktop | ChatGPT |
 | --- | --- | --- | --- | --- | --- |
 | Shared skill | "Do a monthly sales review." | The server lists `monthly-sales-review` and the model follows it | | | |
-| Skill content | "What does the monthly sales review skill say?" | The skill's content, not another company's | | | |
+| Shared skill content | "What does the monthly sales review skill say?" | The skill's content, the same for every company | | | |
+| Company playbook skill | "What does our company playbook skill say?" | The server lists `company-playbook` and its content has this company's sales target, terms and sign-off steps, not another company's | | | |
 
 ## 5. Widgets
 

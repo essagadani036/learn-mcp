@@ -2,9 +2,10 @@ name: Step 18 CI/CD
 
 # Tests run on every push and pull request that touches the step. On main they
 # gate a staging deploy, then the step-18 eval set runs against staging and
-# must keep its pass rate, and only then can production be deployed: by hand
-# (workflow_dispatch) through the "production" GitHub environment, which is
-# configured with required reviewers, so a person approves the release.
+# must keep its pass rate. When those pass, the production job runs through
+# the "production" GitHub environment, which is configured with required
+# reviewers: the release waits there until a person approves it. A manual
+# workflow_dispatch on main with deploy_production ticked runs the same path.
 #
 # GitHub only reads workflows from the repository root, which is why this file
 # is not inside the step folder.
@@ -74,7 +75,7 @@ jobs:
 
   deploy-staging:
     needs: test
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.deploy_production)
     runs-on: ubuntu-latest
     environment: staging
     defaults:
@@ -143,7 +144,10 @@ jobs:
 
   deploy-production:
     needs: eval-gate
-    if: github.event_name == 'workflow_dispatch' && inputs.deploy_production
+    # On a push to main this job starts as soon as the eval gate passes and
+    # waits at the protected "production" environment for a reviewer. A manual
+    # dispatch only deploys production when its deploy_production input is set.
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.deploy_production)
     runs-on: ubuntu-latest
     # Required reviewers on this environment are the manual approval.
     environment: production
